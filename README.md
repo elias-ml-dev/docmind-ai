@@ -95,22 +95,6 @@ Execute o script de extração:
 poetry run python src/extraction.py
 ```
 
-## Roadmap — V1.0
-
-- [x] Configuração do ambiente de desenvolvimento
-- [x] Organização da estrutura do projeto
-- [x] Extração de texto de documentos PDF
-- [x] Limpeza básica e organização de metadados
-- [ ] Finalização e validação do módulo de extração
-- [ ] Implementação de chunking
-- [ ] Geração de embeddings
-- [ ] Integração com banco de dados vetorial
-- [ ] Implementação de busca semântica
-- [ ] Integração com LLM e arquitetura RAG
-- [ ] Desenvolvimento da interface
-- [ ] Testes e avaliação
-- [ ] Documentação e deploy
-
 ## Evoluções futuras
 
 - Integração com LangChain.
@@ -130,7 +114,7 @@ Atualmente, o projeto encontra-se na etapa de extração e processamento de docu
 
 **Elias Santos Silva**
 
-Estudante de Inteligência Artificial e Machine Learning e Técnico em Desenvolvimento de Sistemas.
+Estudante de Inteligência Artificial e Machine Learning e do curso Técnico em Desenvolvimento de Sistemas.
 
 - [GitHub](https://github.com/elias-ml-dev)
 - [LinkedIn](https://linkedin.com/in/elias-santos-dev)

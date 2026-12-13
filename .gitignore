@@ -1,0 +1,20 @@
+# Ambiente virtual
+.venv/
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Variáveis de ambiente e credenciais
+.env
+.streamlit/secrets.toml
+
+# Configurações locais do Poetry
+poetry.toml
+
+# Cache de testes
+.pytest_cache/
+
+# Documentos privados e banco vetorial
+data/raw/
+data/vector_db/

@@ -1,7 +1,7 @@
 from src.extraction import extract_pdf
 
 
-def create_chunks(text, chunk_size=500, overlap=100):
+def create_chunks(text, chunk_size=300, overlap=60):
 
     if chunk_size <= 0:
         raise ValueError("O tamanho do chunk deve ser maior que zero.")
@@ -23,7 +23,7 @@ def create_chunks(text, chunk_size=500, overlap=100):
     return chunks
 
 
-def process_pages(pages, chunk_size=500, overlap=100):
+def process_pages(pages, chunk_size=300, overlap=60):
     all_chunks = []
 
     for page in pages:

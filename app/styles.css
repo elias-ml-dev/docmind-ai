@@ -1,0 +1,257 @@
+/* ==============================
+   Área principal
+   ============================== */
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+}
+
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(
+            ellipse at 100% 0%,
+            rgba(109, 40, 217, 0.22),
+            transparent 30%
+        ),
+        radial-gradient(
+            ellipse at 95% 5%,
+            rgba(37, 99, 235, 0.15),
+            transparent 25%
+        ),
+        #080C17;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stAppDeployButton"] {
+    display: none;
+}
+
+
+/* ==============================
+   Identidade visual
+   ============================== */
+
+.brand-name {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: #F1F5F9;
+    padding-top: 10px;
+}
+
+.brand-name span {
+    color: #A78BFA;
+}
+
+
+/* ==============================
+   Barra lateral
+   ============================== */
+
+[data-testid="stSidebar"] {
+    border-right: 1px solid #252D40;
+
+    background:
+        url("__WAVES__") center bottom / 100% 240px no-repeat,
+        radial-gradient(
+            ellipse at 100% 90%,
+            rgba(124, 58, 237, 0.18),
+            transparent 40%
+        ),
+        linear-gradient(
+            180deg,
+            #0D1524,
+            #11182B
+        );
+}
+
+
+/* ==============================
+   Títulos e divisores
+   ============================== */
+
+h1, h2, h3 {
+    letter-spacing: -0.5px;
+}
+
+hr {
+    margin-top: 0.8rem !important;
+    margin-bottom: 0.8rem !important;
+    border-color: #252D40 !important;
+}
+
+
+/* ==============================
+   Chat
+   ============================== */
+
+[data-testid="stChatMessage"] {
+    background: linear-gradient(
+        135deg,
+        #131D2E,
+        #182236
+    );
+
+    border: 1px solid #28354A;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+[data-testid="stChatMessageAvatarAssistant"] {
+    background-color: #6D28D9;
+    border-radius: 10px;
+}
+
+
+/* Mensagens do usuário */
+
+[data-testid="stChatMessage"]:has(
+    [data-testid="stChatMessageAvatarUser"]
+) {
+    background: linear-gradient(
+        135deg,
+        #312E81,
+        #4C1D95
+    );
+
+    border-color: #6D28D9;
+}
+
+
+/* ==============================
+   Campo de perguntas
+   ============================== */
+
+[data-testid="stChatInput"] {
+    border: 1px solid #514080;
+    border-radius: 14px;
+
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.08);
+}
+
+.chat-footer {
+    text-align: center;
+    font-size: 12px;
+    color: #94A3B8;
+    padding-top: 8px;
+}
+
+
+/* ==============================
+   Botões
+   ============================== */
+
+.stButton > button {
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.stButton > button:not(:disabled):hover {
+    background-color: #382478;
+    border-color: #8B5CF6;
+    color: #F1F5F9;
+}
+
+button[kind="primary"]:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #4338CA,
+        #9333EA
+    );
+
+    border: 1px solid #8B5CF6;
+    color: white;
+}
+
+
+/* ==============================
+   Upload
+   ============================== */
+
+[data-testid="stFileUploaderDropzone"] {
+    border: 1px dashed #51446F;
+    border-radius: 12px;
+    background-color: #101625;
+}
+
+
+/* ==============================
+   Painel técnico
+   ============================== */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 12px;
+}
+
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        135deg,
+        #131D2E,
+        #182236
+    );
+
+    border: 1px solid #28354A;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+[data-testid="stMetricValue"] {
+    font-size: 26px;
+    color: #A78BFA;
+}
+
+[data-testid="stExpander"] {
+    border-radius: 10px;
+}
+
+
+/* ==============================
+   Status do documento
+   ============================== */
+
+.status-waiting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #C4B5FD;
+    font-size: 14px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #A78BFA;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+
+/* ==============================
+   Responsividade
+   ============================== */
+
+@media (max-width: 768px) {
+
+    .block-container {
+        padding: 1rem;
+    }
+
+    .brand-name {
+        font-size: 22px;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 22px;
+    }
+
+    [data-testid="stChatMessage"] {
+        padding: 12px;
+    }
+}

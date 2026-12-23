@@ -1,13 +1,18 @@
 from sentence_transformers import SentenceTransformer
 
+from src.config import (
+    EMBEDDING_MODEL,
+    RAW_DIR,
+    CHUNK_SIZE,
+    CHUNK_OVERLAP
+)
+
 from src.extraction import extract_pdf
 from src.chunking import process_pages
 
 
 def load_model():
-    return SentenceTransformer(
-        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-    )
+    return SentenceTransformer(EMBEDDING_MODEL)
 
 
 def generate_embeddings(chunks, model):
@@ -17,8 +22,13 @@ def generate_embeddings(chunks, model):
 
 
 if __name__ == "__main__":
-    pages = extract_pdf("data/raw/documento_teste.pdf")
-    chunks = process_pages(pages, chunk_size=300, overlap=60)
+    pages = extract_pdf(RAW_DIR / "documento_teste.pdf")
+
+    chunks = process_pages(
+        pages,
+        chunk_size=CHUNK_SIZE,
+        overlap=CHUNK_OVERLAP
+    )
 
     model = load_model()
     embeddings = generate_embeddings(chunks, model)

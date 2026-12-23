@@ -1,8 +1,9 @@
+from src.config import TOP_K
 from src.embeddings import load_model
 from src.vector_store import create_client, get_collection
 
 
-def search_documents(question, model, collection, top_k=3):
+def search_documents(question, model, collection, top_k=TOP_K):
     question_embedding = model.encode(
         question,
         normalize_embeddings=True
@@ -20,11 +21,11 @@ if __name__ == "__main__":
     model = load_model()
 
     client = create_client()
-    collection = get_collection(client, name="documents_300")
+    collection = get_collection(client)
 
     question = "Qual é o tipo de letra e o tamanho da fonte do texto do artigo completo?"
 
-    results = search_documents(question, model, collection, top_k=3)
+    results = search_documents(question, model, collection)
 
     print(f"Pergunta: {question}")
 

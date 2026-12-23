@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
+from src.config import GEMINI_MODEL
 from src.embeddings import load_model
 from src.vector_store import create_client, get_collection
 from src.retrieval import search_documents
@@ -38,7 +39,7 @@ def generate_answer(question, context, client):
     prompt = build_prompt(question, context)
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model=GEMINI_MODEL,
         contents=prompt
     )
 

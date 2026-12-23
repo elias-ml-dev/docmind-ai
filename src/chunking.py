@@ -1,7 +1,8 @@
+from src.config import CHUNK_SIZE, CHUNK_OVERLAP, RAW_DIR
 from src.extraction import extract_pdf
 
 
-def create_chunks(text, chunk_size=300, overlap=60):
+def create_chunks(text, chunk_size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
 
     if chunk_size <= 0:
         raise ValueError("O tamanho do chunk deve ser maior que zero.")
@@ -23,7 +24,7 @@ def create_chunks(text, chunk_size=300, overlap=60):
     return chunks
 
 
-def process_pages(pages, chunk_size=300, overlap=60):
+def process_pages(pages, chunk_size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
     all_chunks = []
 
     for page in pages:
@@ -40,7 +41,7 @@ def process_pages(pages, chunk_size=300, overlap=60):
 
 
 if __name__ == "__main__":
-    pages = extract_pdf("data/raw/documento_teste.pdf")
+    pages = extract_pdf(RAW_DIR / "documento_teste.pdf")
 
     chunks = process_pages(pages)
 

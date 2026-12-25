@@ -1,6 +1,16 @@
+
 import streamlit as st
 import base64
+import chromadb
+import tempfile
+
 from pathlib import Path
+from uuid import uuid4
+
+from src.embeddings import load_model
+from src.generation import create_gemini_client
+from src.rag import index_document
+from src.vector_store import get_collection
 
 
 # Caminhos
@@ -41,6 +51,96 @@ def load_css():
 load_css()
 
 
+# Gerenciamento de estado da sessão
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+if "document_name" not in st.session_state:
+    st.session_state.document_name = None
+
+if "document_processed" not in st.session_state:
+    st.session_state.document_processed = False
+
+if "total_chunks" not in st.session_state:
+    st.session_state.total_chunks = 0
+
+if "embedding_dimension" not in st.session_state:
+    st.session_state.embedding_dimension = None
+
+if "collection" not in st.session_state:
+    st.session_state.collection = None
+
+if "retrieved_context" not in st.session_state:
+    st.session_state.retrieved_context = []
+
+
+# Inicialização dos recursos
+@st.cache_resource
+def get_embedding_model():
+    return load_model()
+
+
+def initialize_resources():
+
+    if "model" not in st.session_state:
+        st.session_state.model = get_embedding_model()
+
+    if "db_client" not in st.session_state:
+        st.session_state.db_client = chromadb.EphemeralClient()
+
+    if "gemini_client" not in st.session_state:
+        st.session_state.gemini_client = create_gemini_client()
+
+
+# Processamento do documento
+def process_uploaded_document(uploaded_file):
+
+    initialize_resources()
+
+    collection_name = f"document_{uuid4().hex}"
+
+    collection = get_collection(
+        st.session_state.db_client,
+        name=collection_name
+    )
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+
+        file_path = Path(temp_dir) / Path(uploaded_file.name).name
+
+        file_path.write_bytes(uploaded_file.getvalue())
+
+        total_chunks = index_document(
+            file_path,
+            st.session_state.model,
+            collection
+        )
+
+    if total_chunks == 0:
+        st.session_state.db_client.delete_collection(
+            name=collection_name
+        )
+
+        raise ValueError("Nenhum conteúdo textual encontrado.")
+
+    if st.session_state.collection is not None:
+        st.session_state.db_client.delete_collection(
+            name=st.session_state.collection.name
+        )
+
+    st.session_state.collection = collection
+    st.session_state.document_name = uploaded_file.name
+    st.session_state.total_chunks = total_chunks
+
+    st.session_state.embedding_dimension = (
+        st.session_state.model.get_sentence_embedding_dimension()
+    )
+
+    st.session_state.document_processed = True
+    st.session_state.messages = []
+    st.session_state.retrieved_context = []
+
+
 # Barra lateral
 with st.sidebar:
 
@@ -66,12 +166,19 @@ with st.sidebar:
         type=["pdf"]
     )
 
-    st.button(
+    # Botão de processamento
+    if st.button(
         "Processar documento",
         type="primary",
         use_container_width=True,
-        disabled=True
-    )
+        disabled=uploaded_file is None
+    ):
+
+        with st.spinner("Processando documento..."):
+
+            process_uploaded_document(uploaded_file)
+            
+        st.success("Documento processado com sucesso!")
 
     st.divider()
 
@@ -108,17 +215,36 @@ with chat_column:
             "assistant",
             avatar=str(logo_path)
         ):
-            st.markdown(
-                """
-                **Olá! Sou o DocMind AI.**
 
-                Carregue um documento PDF para começarmos.
+            if st.session_state.document_processed:
 
-                Posso ajudar você a encontrar informações,
-                esclarecer dúvidas e compreender o conteúdo
-                do seu documento.
-                """
-            )
+                st.markdown(
+                    "**Documento processado!**"
+                )
+
+                st.write(
+                    f"O documento {st.session_state.document_name} "
+                    "foi indexado com sucesso."
+                )
+
+                st.write(
+                    "Estou pronto para responder perguntas "
+                    "sobre seu conteúdo."
+                )
+
+            else:
+
+                st.markdown(
+                    """
+                    **Olá! Sou o DocMind AI.**
+
+                    Carregue um documento PDF para começarmos.
+
+                    Posso ajudar você a encontrar informações,
+                    esclarecer dúvidas e compreender o conteúdo
+                    do seu documento.
+                    """
+                )
 
     st.chat_input(
         "Faça uma pergunta sobre o documento...",
@@ -141,29 +267,57 @@ with technical_column:
     with st.container(border=True):
 
         st.caption("Documento atual")
-        st.write("Nenhum documento carregado")
+
+        st.write(
+            st.session_state.document_name
+            or "Nenhum documento carregado"
+        )
 
         st.divider()
 
         st.caption("Status")
 
-        st.markdown(
-            '<div class="status-waiting">'
-            '<span class="status-dot"></span>'
-            'Aguardando documento'
-            '</div>',
-            unsafe_allow_html=True
-        )
+        if st.session_state.document_processed:
+
+            st.markdown(
+                '<div class="status-waiting">'
+                '<span class="status-dot"></span>'
+                'Documento indexado'
+                '</div>',
+                unsafe_allow_html=True
+            )
+
+        else:
+
+            st.markdown(
+                '<div class="status-waiting">'
+                '<span class="status-dot"></span>'
+                'Aguardando documento'
+                '</div>',
+                unsafe_allow_html=True
+            )
 
         st.divider()
 
         chunks_col, dimension_col = st.columns(2)
 
         with chunks_col:
-            st.metric("Chunks", "—")
+
+            st.metric(
+                "Chunks",
+                st.session_state.total_chunks
+                if st.session_state.document_processed
+                else "—"
+            )
 
         with dimension_col:
-            st.metric("Dimensão", "—")
+
+            st.metric(
+                "Dimensão",
+                st.session_state.embedding_dimension
+                if st.session_state.document_processed
+                else "—"
+            )
 
     with st.expander("Configurações do RAG"):
         st.write("Aguardando integração.")
